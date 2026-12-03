@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3ecdf" />
+    <title>魔術方塊解題</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23120f0c'/%3E%3Cpath d='M14 24h14v14H14zm18-10h14v14H32zM32 32h14v14H32z' fill='%23f3ecdf'/%3E%3Cpath d='M16 26h4v4h-4zm6 0h4v4h-4zM16 32h4v4h-4zm6 0h4v4h-4zM34 16h4v4h-4zm6 0h4v4h-4zM34 22h4v4h-4zm6 0h4v4h-4zM34 34h4v4h-4zm6 0h4v4h-4zM34 40h4v4h-4zm6 0h4v4h-4z' fill='%23e23b2f'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#home" data-go="home">魔術方塊解題</a>
+      <p>拍照或填色，跟著圖解轉回去</p>
+    </header>
+    <main>
+      <section id="home">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="kicker">六個面，一步一步</p>
+            <h1>把魔方拍下來，網站會告訴你怎麼轉。</h1>
+            <p class="lede">不一定是最短步數。每一步都會標出要轉的那一面，並用立體圖演示。電腦和手機開同一個網址就行。</p>
+            <div class="actions">
+              <button type="button" class="primary" data-go="photo">拍照解題</button>
+              <button type="button" data-go="manual">手動填色</button>
+              <button type="button" data-go="demo">先看示範</button>
+            </div>
+            <p class="fine">照片只在這台裝置上辨識，不會上傳。</p>
+          </div>
+          <div class="hero-stage">
+            <canvas id="hero-cube" width="640" height="640"></canvas>
+          </div>
+        </div>
+        <ol class="steps-intro">
+          <li><strong>拍六個面</strong><span>或自己點顏色。拍完可以修正認錯的色塊。</span></li>
+          <li><strong>對一下展開圖</strong><span>中心顏色決定這一面是什麼顏色。</span></li>
+          <li><strong>跟著轉</strong><span>順時針、逆時針都是面對那一面來看。</span></li>
+        </ol>
+      </section>
+
+      <section id="photo" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <button type="button" class="text" data-go="home">回首頁</button>
+            <p id="shot-count" class="kicker">1 / 6</p>
+          </div>
+          <h1 id="shot-title">上面</h1>
+          <p id="shot-lead" class="lede"></p>
+          <p id="shot-detail"></p>
+          <div class="shot-rule"><span>照片上方</span><strong>↑</strong></div>
+          <div id="photo-editor"></div>
+          <div class="actions">
+            <button type="button" class="primary" id="pick-photo">拍照或選圖片</button>
+            <button type="button" id="use-photo" hidden>這一面可以用了</button>
+            <button type="button" id="prev-shot">上一個面</button>
+          </div>
+          <button type="button" class="text" data-go="manual">沒有照片，改成手動填色</button>
+          <input id="file-input" type="file" accept="image/*" capture="environment" hidden />
+        </div>
+      </section>
+
+      <section id="review" hidden>
+        <div class="panel wide">
+          <div class="panel-head">
+            <button type="button" class="text" id="review-back">返回</button>
+            <p class="kicker">確認六面</p>
+          </div>
+          <h1>對一下顏色</h1>
+          <p class="lede">先選下面的顏色，再點要修改的格子。每一面的正中間是中心，中心決定這一面的顏色。若整面的方向不對，按「轉 90°」。</p>
+          <div id="palette" class="palette"></div>
+          <div id="review-net" class="net-wrap"></div>
+          <p id="review-error" class="error" role="alert"></p>
+          <div class="actions">
+            <button type="button" class="primary" id="start-solve">開始解題</button>
+            <button type="button" id="reset-solved">填成復原狀態</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="solve" hidden>
+        <div class="solve-layout">
+          <div class="stage-column">
+            <p id="hold" class="hold"></p>
+            <article class="stage-card" id="stage-card">
+              <p id="stage-kicker" class="kicker"></p>
+              <h1 id="stage-title">準備開始</h1>
+              <p id="stage-summary"></p>
+            </article>
+            <div class="cube-frame">
+              <canvas id="solve-cube" width="800" height="800"></canvas>
+              <p class="drag-hint">拖動可以旋轉視角</p>
+            </div>
+            <p id="move-caption" class="caption"></p>
+            <div id="solve-net" class="net-wrap compact"></div>
+          </div>
+          <aside class="steps-column">
+            <div id="stage-chips" class="chips"></div>
+            <ol id="move-list"></ol>
+          </aside>
+        </div>
+        <div class="player-bar">
+          <button type="button" id="prev-step">上一步</button>
+          <button type="button" class="primary" id="play-step">播放</button>
+          <button type="button" id="next-step">下一步</button>
+          <div class="speeds" role="group" aria-label="速度">
+            <button type="button" data-speed="slow">慢</button>
+            <button type="button" data-speed="mid" class="is-on">中</button>
+            <button type="button" data-speed="fast">快</button>
+          </div>
+          <button type="button" class="text" id="restart-step">重頭</button>
+          <button type="button" class="text" id="copy-steps">複製步驟</button>
+          <button type="button" class="text" data-go="home">再解一顆</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
